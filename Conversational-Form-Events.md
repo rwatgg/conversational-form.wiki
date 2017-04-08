@@ -1,63 +1,103 @@
-new cf.EventDispatcher()
-// an EventTarget polyfill, implemented EventTarget interface
+You can pass in a `cf.EventDispatcher` instance to listen for events of your Conversational Form instance.
 
-export interface FlowDTO{
-	text?: string;
-	errorText?: string;
-	input?: UserInput,
-	controlElements?: Array <IControlElement>;
+```javascript
+const eventTarget = new cf.EventDispatcher();
+eventTarget.addEventListener(FlowEvents.FLOW_UPDATE, window.onFlowUpdate.bind(this), false);
+const cf = new cf.ConversationalForm(<ConversationalFormOptions> {
+	formEl: document.getElementById("my-form"),
+	eventTarget: eventTarget
+});
+
+```
+
+All events are [CustomEvents](https://developer.mozilla.org/en/docs/Web/API/CustomEvent), expect the detail object to contain data.
+
+
+`cf.EventDispatcher()` implements the [EventTarget](https://developer.mozilla.org/en/docs/Web/API/EventTarget) interface
+
+### Events
+
+`TagEvents.ORIGINAL_ELEMENT_CHANGED`
+
+Original tag (dom element) has changed value.
+```javascript
+event.detail: {
+	value: String,
+	tag: ITag
 }
+```
 
-TagEvents.ORIGINAL_ELEMENT_CHANGED
-// original tag (dom element) has changed value
-value: String,
-tag: ITag
 
-FlowEvents.USER_INPUT_UPDATE
-// when ever the UserInput element changes value
-detail: FlowDTO //UserInput value
+`FlowEvents.USER_INPUT_UPDATE`
 
-FlowEvents.USER_INPUT_INVALID
-// when an error has been registered
-detail: FlowDTO
+When ever the UserInput element changes value
+```javascript
+event.detail: FlowDTO
+```
 
-FlowEvents.FLOW_UPDATE
-// when ever the flow of Conversational Form is updated
-delail:
+
+`FlowEvents.USER_INPUT_INVALID`
+
+When an error has been registered
+```javascript
+event.detail: FlowDTO
+```
+
+`FlowEvents.FLOW_UPDATE`
+
+When ever the flow of Conversational Form is updated
+```javascript
+event.detail: {
 	tag: this.currentTag,
 	ignoreExistingTag: this.ignoreExistingTags
+}
+```
 
-ChatListEvents.CHATLIST_UPDATED
-// WHen the chatlist has been updated
-detail: ChatList
+`ChatListEvents.CHATLIST_UPDATED`
 
-
-ChatResponseEvents.USER_ANSWER_CLICKED
-// When user clicks a previous answer
-	detail: ITag
-
-ControlElementEvents.ON_LOADED
-// when an control element is loaded, like when an control ement contains an image.
+When the chatlist has been updated
+```javascript
+event.detail: ChatList
+```
 
 
-ControlElementEvents.ON_FOCUS
-// When focus on an control element
-	detail: ControlElementVector
+`ChatResponseEvents.USER_ANSWER_CLICKED`
+When user clicks a previous answer
+```javascript
+event.detail: ITag
+```
 
 
-ControlElementEvents.SUBMIT_VALUE
-// when control value has changed, ex. clicking a check-box, radio-button etc.
-	detail: ControlElement || OptionButton
+`ControlElementEvents.ON_LOADED`
+When an control element is loaded, like when an control element contains an image.
 
 
-UserInputEvents.CONTROL_ELEMENTS_ADDED
-// when a control element has been added
-	detail: ControlElementsDTO
+`ControlElementEvents.ON_FOCUS`
+When focus on an control element
+```javascript
+event.detail: ControlElementVector
+```
 
 
-OptionButtonEvents.CLICK
-// option element click, normally you would use ControlElementEvents.SUBMIT_VALUE
-	detail: this
+`ControlElementEvents.SUBMIT_VALUE`
+When control value has changed, ex. clicking a check-box, radio-button etc.
+```javascript
+event.detail: ControlElement || OptionButton
+```
+
+
+`UserInputEvents.CONTROL_ELEMENTS_ADDED`
+When a control element has been added
+```javascript
+event.detail: ControlElementsDTO
+```
+
+
+`OptionButtonEvents.CLICK`
+Option element click, normally you would use ControlElementEvents.SUBMIT_VALUE
+```javascript
+event.detail: OptionButton
+```
 
 
 ControlElementEvents.PROGRESS_CHANGE
@@ -76,4 +116,6 @@ UserInputEvents.KEY_CHANGE
 
 UserInputEvents.SUBMIT
 // on user submits value
-	detail: FlowDTO
+```javascript
+event.detail: FlowDTO
+```
